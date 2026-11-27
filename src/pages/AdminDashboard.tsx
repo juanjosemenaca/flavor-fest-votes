@@ -27,6 +27,7 @@ import {
 } from "@/lib/supabase-helpers";
 import type { Locale } from "@/i18n";
 import { DEFAULT_BASES_ES } from "@/content/defaultBasesEs";
+import { getDefaultBasesForLocale } from "@/content/defaultBasesLocalized";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -219,30 +220,30 @@ const AdminDashboard = () => {
     enabled: !!session,
   });
 
+  /** Castellano = versión maestra editable; sirve para pegar y traducir otros idiomas. */
+  const { data: basesSpanishMaster } = useQuery({
+    queryKey: ["bases-content-admin", "es"],
+    queryFn: () => fetchBasesContent("es"),
+    enabled: !!session,
+  });
+
   useEffect(() => {
-    if (!basesContent) {
-      setBasesDraft(
-        basesLocale === "es"
-          ? {
-              title: DEFAULT_BASES_ES.title,
-              lead: DEFAULT_BASES_ES.lead,
-              body: DEFAULT_BASES_ES.body,
-              map_query: DEFAULT_BASES_ES.map_query,
-            }
-          : {
-              title: "",
-              lead: "",
-              body: "",
-              map_query: DEFAULT_BASES_ES.map_query,
-            }
-      );
+    if (basesContent) {
+      setBasesDraft({
+        title: basesContent.title,
+        lead: basesContent.lead,
+        body: basesContent.body,
+        map_query: basesContent.map_query,
+      });
       return;
     }
+    // Sin fila guardada: traducción empaquetada del castellano maestro (default).
+    const fallback = getDefaultBasesForLocale(basesLocale);
     setBasesDraft({
-      title: basesContent.title,
-      lead: basesContent.lead,
-      body: basesContent.body,
-      map_query: basesContent.map_query,
+      title: fallback.title,
+      lead: fallback.lead,
+      body: fallback.body,
+      map_query: fallback.map_query,
     });
   }, [basesContent, basesLocale]);
 
@@ -2594,19 +2595,39 @@ const AdminDashboard = () => {
                 <p className="text-sm text-muted-foreground">{t("admin.bases.subtitle")}</p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="max-w-xs space-y-2">
-                  <Label>{t("admin.bases.locale")}</Label>
-                  <select
-                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
-                    value={basesLocale}
-                    onChange={(e) => setBasesLocale(e.target.value as Locale)}
-                  >
-                    <option value="es">Castellano</option>
-                    <option value="ca">Català</option>
-                    <option value="en">English</option>
-                    <option value="eu">Euskara</option>
-                    <option value="it">Italiano</option>
-                  </select>
+                <div className="flex flex-wrap items-end gap-3">
+                  <div className="max-w-xs flex-1 space-y-2 min-w-[12rem]">
+                    <Label>{t("admin.bases.locale")}</Label>
+                    <select
+                      className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+                      value={basesLocale}
+                      onChange={(e) => setBasesLocale(e.target.value as Locale)}
+                    >
+                      <option value="es">Castellano (maestro)</option>
+                      <option value="ca">Català</option>
+                      <option value="en">English</option>
+                      <option value="eu">Euskara</option>
+                      <option value="it">Italiano</option>
+                    </select>
+                  </div>
+                  {basesLocale !== "es" && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        const master = basesSpanishMaster ?? DEFAULT_BASES_ES;
+                        setBasesDraft({
+                          title: master.title,
+                          lead: master.lead,
+                          body: master.body,
+                          map_query: master.map_query,
+                        });
+                        toast({ title: t("admin.bases.pastedFromSpanish") });
+                      }}
+                    >
+                      {t("admin.bases.pasteFromSpanish")}
+                    </Button>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>{t("admin.bases.pageTitle")}</Label>

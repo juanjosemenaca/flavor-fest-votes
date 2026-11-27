@@ -5,7 +5,7 @@ import GildaLogo from "@/components/GildaLogo";
 import LanguageSelector from "@/components/LanguageSelector";
 import BasesBody from "@/components/BasesBody";
 import { fetchBasesContent } from "@/lib/supabase-helpers";
-import { DEFAULT_BASES_ES } from "@/content/defaultBasesEs";
+import { getDefaultBasesForLocale } from "@/content/defaultBasesLocalized";
 import { useI18n } from "@/i18n";
 import { ArrowLeft, FileText } from "lucide-react";
 
@@ -47,10 +47,13 @@ const Bases = () => {
     queryFn: () => fetchBasesContent(locale),
   });
 
-  const title = content?.title || (locale === "es" ? DEFAULT_BASES_ES.title : t("bases.title"));
-  const lead = content?.lead || (locale === "es" ? DEFAULT_BASES_ES.lead : t("bases.lead"));
-  const body = content?.body || DEFAULT_BASES_ES.body;
-  const mapQuery = content?.map_query || DEFAULT_BASES_ES.map_query;
+  // Prioridad: fila guardada en admin para ese idioma → traducción empaquetada
+  // del castellano maestro (la versión editable correcta).
+  const fallback = getDefaultBasesForLocale(locale);
+  const title = content?.title?.trim() || fallback.title;
+  const lead = content?.lead?.trim() || fallback.lead;
+  const body = content?.body?.trim() || fallback.body;
+  const mapQuery = content?.map_query?.trim() || fallback.map_query;
 
   return (
     <div className="min-h-screen bg-background">

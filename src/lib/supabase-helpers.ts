@@ -718,6 +718,7 @@ export type BasesContent = {
   updated_at?: string;
 };
 
+/** Solo la fila del idioma pedido. El fallback (traducción del castellano maestro) lo resuelve la UI. */
 export async function fetchBasesContent(locale: string): Promise<BasesContent | null> {
   const { data, error } = await supabase
     .from("bases_content")
@@ -729,22 +730,7 @@ export async function fetchBasesContent(locale: string): Promise<BasesContent | 
     if (code === "PGRST205" || code === "42P01") return null;
     throw error;
   }
-  if (data) return data as BasesContent;
-
-  if (locale !== "es") {
-    const { data: fallback, error: fallbackError } = await supabase
-      .from("bases_content")
-      .select("locale, title, lead, body, map_query, updated_at")
-      .eq("locale", "es")
-      .maybeSingle();
-    if (fallbackError) {
-      const code = (fallbackError as { code?: string }).code;
-      if (code === "PGRST205" || code === "42P01") return null;
-      throw fallbackError;
-    }
-    return (fallback as BasesContent) ?? null;
-  }
-  return null;
+  return (data as BasesContent) ?? null;
 }
 
 export async function upsertBasesContent(content: Omit<BasesContent, "updated_at">) {
