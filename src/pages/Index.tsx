@@ -169,6 +169,9 @@ const Index = () => {
               <p className="font-vasca mx-auto mt-3 max-w-5xl px-2 text-4xl font-normal uppercase leading-[1.05] tracking-wide text-foreground sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">
                 {eventDateLabel}
               </p>
+              <p className="font-vasca mx-auto mt-2 max-w-3xl px-2 text-sm font-normal uppercase leading-snug tracking-wide text-foreground sm:text-base">
+                {t("index.eventVermut")}
+              </p>
             </div>
           ) : (
             <h2 className="text-4xl sm:text-5xl font-serif font-bold text-foreground mb-4 animate-fade-in">
