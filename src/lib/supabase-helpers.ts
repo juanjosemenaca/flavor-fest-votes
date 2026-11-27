@@ -18,6 +18,7 @@ const EVENT_DATE_LOCALES: Record<string, string> = {
   ca: "ca-ES",
   en: "en-GB",
   eu: "eu-ES",
+  it: "it-IT",
 };
 
 /** Format edition event_date for hero (locale-aware). */

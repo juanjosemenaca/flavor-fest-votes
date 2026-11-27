@@ -62,6 +62,8 @@ import {
   X,
   FileText,
   Save,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -77,6 +79,7 @@ const AdminDashboard = () => {
   const [editionEventDateDraft, setEditionEventDateDraft] = useState<string>("");
   const [registrationCodeDraft, setRegistrationCodeDraft] = useState<string>("");
   const [showOriginalByCategory, setShowOriginalByCategory] = useState<Record<string, boolean>>({});
+  const [expandedAcceptedRegIds, setExpandedAcceptedRegIds] = useState<Record<string, boolean>>({});
   const [basesLocale, setBasesLocale] = useState<Locale>("es");
   const [basesDraft, setBasesDraft] = useState({
     title: "",
@@ -1473,10 +1476,95 @@ const AdminDashboard = () => {
                   <p className="text-sm text-muted-foreground">{t("admin.registrations.empty")}</p>
                 ) : (
                   <div className="space-y-3">
-                    {registrations.map((reg) => (
-                      <div key={reg.id} className="rounded-lg border bg-card p-4 space-y-3">
+                    {registrations.map((reg) => {
+                      const isAccepted = reg.status === "accepted";
+                      const isExpanded = !isAccepted || !!expandedAcceptedRegIds[reg.id];
+                      const toggleExpanded = () => {
+                        if (!isAccepted) return;
+                        setExpandedAcceptedRegIds((prev) => ({
+                          ...prev,
+                          [reg.id]: !prev[reg.id],
+                        }));
+                      };
+
+                      return (
+                      <div
+                        key={reg.id}
+                        className={cn(
+                          "rounded-lg border bg-card",
+                          isAccepted && !isExpanded ? "p-2.5" : "p-4 space-y-3"
+                        )}
+                      >
+                        {isAccepted && !isExpanded ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={toggleExpanded}
+                              className="flex min-w-0 flex-1 items-center gap-2 text-left hover:opacity-90"
+                            >
+                              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                              {reg.photo_url ? (
+                                <img
+                                  src={reg.photo_url}
+                                  alt=""
+                                  className="h-8 w-8 rounded-full object-cover border shrink-0"
+                                />
+                              ) : null}
+                              <span className="min-w-0 truncate font-medium text-sm">
+                                {getRegistrationDisplayName(reg)}
+                              </span>
+                              <span className="hidden sm:inline truncate text-xs text-muted-foreground">
+                                {reg.email}
+                              </span>
+                              <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-medium text-emerald-200 shrink-0">
+                                accepted
+                              </span>
+                              <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] shrink-0">
+                                {reg.presentation_mode === "grupo" ? "Grupo" : "Solo"}
+                              </span>
+                              <span className="rounded-md bg-primary/15 px-2 py-0.5 text-[11px] text-primary shrink-0">
+                                {formatPintxosLabel(reg.pintxos_count)}
+                              </span>
+                            </button>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 gap-1 px-2 text-xs"
+                                onClick={toggleExpanded}
+                              >
+                                <ChevronDown className="h-3.5 w-3.5" />
+                                Detalles
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="h-8 gap-1 px-2"
+                                disabled={deleteRegistrationMutation.isPending}
+                                onClick={() => {
+                                  if (!window.confirm(t("admin.registrations.deleteConfirmAccepted"))) {
+                                    return;
+                                  }
+                                  deleteRegistrationMutation.mutate(reg);
+                                }}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
                         <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0 space-y-1">
+                          <div className="min-w-0 space-y-1 flex-1">
+                            {isAccepted && (
+                              <button
+                                type="button"
+                                onClick={toggleExpanded}
+                                className="mb-1 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+                              >
+                                <ChevronDown className="h-3.5 w-3.5" />
+                                Ocultar detalles
+                              </button>
+                            )}
                             <div className="flex items-start gap-3">
                               {reg.photo_url ? (
                                 <img
@@ -1606,8 +1694,10 @@ const AdminDashboard = () => {
                             </Button>
                           </div>
                         </div>
+                        )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
@@ -2515,6 +2605,7 @@ const AdminDashboard = () => {
                     <option value="ca">Català</option>
                     <option value="en">English</option>
                     <option value="eu">Euskara</option>
+                    <option value="it">Italiano</option>
                   </select>
                 </div>
                 <div className="space-y-2">
