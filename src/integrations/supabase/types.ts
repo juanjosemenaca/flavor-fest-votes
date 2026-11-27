@@ -21,6 +21,8 @@ export type Database = {
           contest_name: string
           voting_open: boolean
           results_published: boolean
+          is_active: boolean
+          event_date: string | null
           created_at: string
           updated_at: string
         }
@@ -30,6 +32,8 @@ export type Database = {
           contest_name?: string
           voting_open?: boolean
           results_published?: boolean
+          is_active?: boolean
+          event_date?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -39,6 +43,8 @@ export type Database = {
           contest_name?: string
           voting_open?: boolean
           results_published?: boolean
+          is_active?: boolean
+          event_date?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -85,6 +91,15 @@ export type Database = {
           edition_id: string
           email: string | null
           full_name: string
+          first_name: string | null
+          last_name: string | null
+          dietary_notes: string | null
+          no_pintxo_reason: string | null
+          pintxos_count: number
+          presentation_mode: string | null
+          is_submitter: boolean
+          registration_id: string | null
+          photo_url: string | null
           id: string
           notes: string | null
           phone: string | null
@@ -95,6 +110,15 @@ export type Database = {
           edition_id: string
           email?: string | null
           full_name: string
+          first_name?: string | null
+          last_name?: string | null
+          dietary_notes?: string | null
+          no_pintxo_reason?: string | null
+          pintxos_count?: number
+          presentation_mode?: string | null
+          is_submitter?: boolean
+          registration_id?: string | null
+          photo_url?: string | null
           id?: string
           notes?: string | null
           phone?: string | null
@@ -105,6 +129,15 @@ export type Database = {
           edition_id?: string
           email?: string | null
           full_name?: string
+          first_name?: string | null
+          last_name?: string | null
+          dietary_notes?: string | null
+          no_pintxo_reason?: string | null
+          pintxos_count?: number
+          presentation_mode?: string | null
+          is_submitter?: boolean
+          registration_id?: string | null
+          photo_url?: string | null
           id?: string
           notes?: string | null
           phone?: string | null
@@ -255,6 +288,9 @@ export type Database = {
           id: string
           team_number: number
           title: string
+          planned_pintxos_count: number
+          notes: string | null
+          photo_url: string | null
           updated_at: string
         }
         Insert: {
@@ -263,6 +299,9 @@ export type Database = {
           id?: string
           team_number?: number | null
           title: string
+          planned_pintxos_count?: number
+          notes?: string | null
+          photo_url?: string | null
           updated_at?: string
         }
         Update: {
@@ -271,6 +310,9 @@ export type Database = {
           id?: string
           team_number?: number | null
           title?: string
+          planned_pintxos_count?: number
+          notes?: string | null
+          photo_url?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -292,6 +334,161 @@ export type Database = {
           id?: string
         }
         Relationships: []
+      }
+      edition_registration_secrets: {
+        Row: {
+          edition_id: string
+          code: string
+          updated_at: string
+        }
+        Insert: {
+          edition_id: string
+          code: string
+          updated_at?: string
+        }
+        Update: {
+          edition_id?: string
+          code?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "edition_registration_secrets_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: true
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bases_content: {
+        Row: {
+          locale: string
+          title: string
+          lead: string
+          body: string
+          map_query: string
+          updated_at: string
+        }
+        Insert: {
+          locale: string
+          title: string
+          lead?: string
+          body?: string
+          map_query?: string
+          updated_at?: string
+        }
+        Update: {
+          locale?: string
+          title?: string
+          lead?: string
+          body?: string
+          map_query?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      event_registrations: {
+        Row: {
+          id: string
+          edition_id: string
+          first_name: string
+          last_name: string
+          full_name: string
+          email: string
+          phone: string | null
+          presentation_mode: string
+          group_members: Json
+          pintxos_count: number
+          no_pintxo_reason: string | null
+          organization: string | null
+          attendance_status: string | null
+          brings_dish: boolean | null
+          team_name: string | null
+          guests_count: number | null
+          dietary_notes: string | null
+          notes: string | null
+          photo_url: string | null
+          status: string
+          attendee_id: string | null
+          team_id: string | null
+          review_notes: string | null
+          reviewed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          edition_id: string
+          first_name: string
+          last_name: string
+          full_name: string
+          email: string
+          phone?: string | null
+          presentation_mode?: string
+          group_members?: Json
+          pintxos_count?: number
+          no_pintxo_reason?: string | null
+          organization?: string | null
+          attendance_status?: string | null
+          brings_dish?: boolean | null
+          team_name?: string | null
+          guests_count?: number | null
+          dietary_notes?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          status?: string
+          attendee_id?: string | null
+          team_id?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          edition_id?: string
+          first_name?: string
+          last_name?: string
+          full_name?: string
+          email?: string
+          phone?: string | null
+          presentation_mode?: string
+          group_members?: Json
+          pintxos_count?: number
+          no_pintxo_reason?: string | null
+          organization?: string | null
+          attendance_status?: string | null
+          brings_dish?: boolean | null
+          team_name?: string | null
+          guests_count?: number | null
+          dietary_notes?: string | null
+          notes?: string | null
+          photo_url?: string | null
+          status?: string
+          attendee_id?: string | null
+          team_id?: string | null
+          review_notes?: string | null
+          reviewed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_registrations_attendee_id_fkey"
+            columns: ["attendee_id"]
+            isOneToOne: false
+            referencedRelation: "attendees"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -415,6 +612,32 @@ export type Database = {
         Returns: number
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      verify_registration_access: {
+        Args: { p_edition_id: string; p_code: string }
+        Returns: boolean
+      }
+      submit_event_registration: {
+        Args: {
+          p_edition_id: string
+          p_access_code: string
+          p_first_name: string
+          p_last_name: string
+          p_email: string
+          p_phone: string | null
+          p_presentation_mode: string
+          p_group_members: Json
+          p_pintxos_count: number
+          p_no_pintxo_reason: string | null
+          p_dietary_notes: string | null
+          p_notes: string | null
+          p_photo_url?: string | null
+        }
+        Returns: string
+      }
+      accept_event_registration: {
+        Args: { p_registration_id: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin"

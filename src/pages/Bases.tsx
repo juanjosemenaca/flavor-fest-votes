@@ -1,20 +1,21 @@
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import GildaLogo from "@/components/GildaLogo";
 import LanguageSelector from "@/components/LanguageSelector";
+import BasesBody from "@/components/BasesBody";
+import { fetchBasesContent } from "@/lib/supabase-helpers";
+import { DEFAULT_BASES_ES } from "@/content/defaultBasesEs";
 import { useI18n } from "@/i18n";
 import { ArrowLeft, FileText } from "lucide-react";
 
-/** Dirección para el mapa (Google Maps) */
-const MAP_ADDRESS_QUERY = "Carrer de Martí 136, 08024 Barcelona, Spain";
-
-function GoogleMapsPreview() {
+function GoogleMapsPreview({ mapQuery }: { mapQuery: string }) {
   const { t } = useI18n();
-  const openUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_ADDRESS_QUERY)}`;
-  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(MAP_ADDRESS_QUERY)}&output=embed&z=16`;
+  const openUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed&z=16`;
 
   return (
-    <div className="mt-[32rem] space-y-1.5 sm:mt-[36rem]">
+    <div className="space-y-1.5 py-2">
       <div className="relative mx-auto max-w-[280px] overflow-hidden rounded-lg border border-border bg-muted shadow-sm sm:max-w-[320px]">
         <iframe
           title={t("bases.mapAriaLabel")}
@@ -38,43 +39,18 @@ function GoogleMapsPreview() {
   );
 }
 
-const emphasisClass = "font-bold text-lg sm:text-xl text-foreground";
-
-/** Destaque dentro de párrafo (sección 3: título/nombre del pintxo) */
-const p3TitleEmphasisClass = "font-bold text-base sm:text-lg text-foreground";
-
-const categoryLabelClass = "font-bold uppercase text-foreground";
-
-const BASES_S4_CATEGORY_ROWS = [
-  { name: "bases.s4.c1.name", desc: "bases.s4.c1.desc" },
-  { name: "bases.s4.c2.name", desc: "bases.s4.c2.desc" },
-  { name: "bases.s4.c3.name", desc: "bases.s4.c3.desc" },
-  { name: "bases.s4.c4.name", desc: "bases.s4.c4.desc" },
-  { name: "bases.s4.c5.name", desc: "bases.s4.c5.desc" },
-] as const;
-
-const SECTION_KEYS: readonly {
-  title: string;
-  body?: string;
-  showMap?: boolean;
-  emphasisDate?: boolean;
-  emphasisSection3?: boolean;
-  emphasisSection4?: boolean;
-  emphasisSection8?: boolean;
-  emphasisSection7?: boolean;
-}[] = [
-  { title: "bases.s1.title", body: "bases.s1.body" },
-  { title: "bases.s2.title", showMap: true, emphasisDate: true },
-  { title: "bases.s3.title", emphasisSection3: true },
-  { title: "bases.s4.title", emphasisSection4: true },
-  { title: "bases.s5.title", body: "bases.s5.body" },
-  { title: "bases.s6.title", body: "bases.s6.body" },
-  { title: "bases.s8.title", body: "bases.s8.body", emphasisSection8: true },
-  { title: "bases.s7.title", body: "bases.s7.body", emphasisSection7: true },
-];
-
 const Bases = () => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
+  const { data: content, isLoading } = useQuery({
+    queryKey: ["bases-content", locale],
+    queryFn: () => fetchBasesContent(locale),
+  });
+
+  const title = content?.title || (locale === "es" ? DEFAULT_BASES_ES.title : t("bases.title"));
+  const lead = content?.lead || (locale === "es" ? DEFAULT_BASES_ES.lead : t("bases.lead"));
+  const body = content?.body || DEFAULT_BASES_ES.body;
+  const mapQuery = content?.map_query || DEFAULT_BASES_ES.map_query;
 
   return (
     <div className="min-h-screen bg-background">
@@ -87,7 +63,7 @@ const Bases = () => {
               </Button>
             </Link>
             <FileText className="h-6 w-6 text-primary shrink-0" />
-            <h1 className="text-lg sm:text-xl font-serif font-bold">{t("bases.title")}</h1>
+            <h1 className="text-lg sm:text-xl font-serif font-bold">{title}</h1>
           </div>
           <LanguageSelector />
         </div>
@@ -97,74 +73,15 @@ const Bases = () => {
         <div className="flex justify-center mb-8">
           <GildaLogo className="h-14 w-14 text-primary" />
         </div>
-        <p className="text-center text-muted-foreground font-serif text-lg mb-10">{t("bases.lead")}</p>
+        <p className="text-center text-muted-foreground font-serif text-lg mb-10">{lead}</p>
 
-        <div className="space-y-10 text-foreground">
-          {SECTION_KEYS.map((s) => (
-            <section key={s.title} className="space-y-3">
-              <h2 className="text-xl font-serif font-bold text-primary border-b border-border pb-2">
-                {t(s.title)}
-              </h2>
-              {s.emphasisDate ? (
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {t("bases.s2.prefix")}
-                  <span className={emphasisClass}>{t("bases.s2.emphasis")}</span>
-                  {t("bases.s2.mid")}
-                  <span className={emphasisClass}>{t("bases.s2.emphasisAddress")}</span>
-                  {t("bases.s2.suffix")}
-                </p>
-              ) : s.emphasisSection3 ? (
-                <div className="text-sm sm:text-base text-muted-foreground leading-relaxed space-y-4">
-                  <p className="whitespace-pre-line">{t("bases.s3.p1")}</p>
-                  <p>
-                    {t("bases.s3.p2a")}
-                    <span className={emphasisClass}>{t("bases.s3.p2emphasis")}</span>
-                    {t("bases.s3.p2b")}
-                  </p>
-                  <p>
-                    {t("bases.s3.p3a")}
-                    <span className={p3TitleEmphasisClass}>{t("bases.s3.p3emphasis")}</span>
-                    {t("bases.s3.p3b")}
-                  </p>
-                  <p>
-                    {t("bases.s3.p3c1")}
-                    <span className={p3TitleEmphasisClass}>{t("bases.s3.p3cEmphasis")}</span>
-                    {t("bases.s3.p3c2")}
-                  </p>
-                  <p className="whitespace-pre-line">{t("bases.s3.p4")}</p>
-                  <p className={`${emphasisClass} leading-relaxed text-center`}>{t("bases.s3.p5")}</p>
-                </div>
-              ) : s.emphasisSection4 ? (
-                <div className="text-sm sm:text-base text-muted-foreground leading-relaxed space-y-3">
-                  <p>{t("bases.s4.intro")}</p>
-                  <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
-                    {BASES_S4_CATEGORY_ROWS.map((row) => (
-                      <li key={row.name}>
-                        <span className={categoryLabelClass}>{t(row.name)}</span> {t(row.desc)}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className={`${emphasisClass} leading-relaxed text-center mt-4`}>{t("bases.s4.footer")}</p>
-                </div>
-              ) : s.emphasisSection8 ? (
-                <div className="text-sm sm:text-base text-muted-foreground leading-relaxed space-y-4">
-                  <div className="whitespace-pre-line">{t("bases.s8.body")}</div>
-                  <p className={`${emphasisClass} leading-relaxed`}>{t("bases.s8.emphasis")}</p>
-                </div>
-              ) : s.emphasisSection7 ? (
-                <div className="text-sm sm:text-base text-muted-foreground leading-relaxed space-y-4">
-                  <div className="whitespace-pre-line">{t("bases.s7.body")}</div>
-                  <p>{t("bases.s7.footer")}</p>
-                </div>
-              ) : (
-                <div className="text-sm sm:text-base text-muted-foreground leading-relaxed whitespace-pre-line">
-                  {s.body ? t(s.body) : null}
-                </div>
-              )}
-              {s.showMap ? <GoogleMapsPreview /> : null}
-            </section>
-          ))}
-        </div>
+        {isLoading ? (
+          <p className="text-center text-sm text-muted-foreground">{t("admin.loading")}</p>
+        ) : body ? (
+          <BasesBody body={body} mapSlot={<GoogleMapsPreview mapQuery={mapQuery} />} />
+        ) : (
+          <p className="text-center text-sm text-muted-foreground">{t("bases.emptyAdminHint")}</p>
+        )}
 
         <div className="mt-14 pt-8 border-t border-border text-center">
           <Link to="/">

@@ -20,7 +20,10 @@ const Results = () => {
     queryFn: fetchEditions,
   });
 
-  const effectiveYear = selectedYear ?? editions[0]?.year ?? new Date().getFullYear();
+  const publishedEditions = editions.filter((e) => e.results_published);
+  const defaultYear =
+    publishedEditions[0]?.year ?? editions.find((e) => !e.is_active)?.year ?? editions[0]?.year ?? new Date().getFullYear();
+  const effectiveYear = selectedYear ?? defaultYear;
   const edition = editions.find((e) => e.year === effectiveYear);
   const editionId = edition?.id ?? null;
 
@@ -49,6 +52,23 @@ const Results = () => {
   });
 
   const resultsPublished = settings?.results_published ?? false;
+  if ((editions.length > 0 && publishedEditions.length === 0) || (!resultsPublished && !edition)) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="max-w-md w-full text-center p-8">
+          <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+          <h2 className="text-2xl font-serif font-bold mb-2">{t("results.unavailableTitle")}</h2>
+          <p className="text-muted-foreground mb-4">{t("results.unavailableDescription")}</p>
+          <Link to="/">
+            <Button variant="outline" className="gap-2">
+              <ArrowLeft className="h-4 w-4" /> {t("nav.back")}
+            </Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
   if (!resultsPublished) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -56,6 +76,15 @@ const Results = () => {
           <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
           <h2 className="text-2xl font-serif font-bold mb-2">{t("results.unavailableTitle")}</h2>
           <p className="text-muted-foreground mb-4">{t("results.unavailableDescription")}</p>
+          {publishedEditions.length > 0 && (
+            <div className="mb-4 flex flex-wrap justify-center gap-2">
+              {publishedEditions.map((e) => (
+                <Button key={e.id} variant="secondary" size="sm" onClick={() => setSelectedYear(e.year)}>
+                  {e.year}
+                </Button>
+              ))}
+            </div>
+          )}
           <Link to="/">
             <Button variant="outline" className="gap-2">
               <ArrowLeft className="h-4 w-4" /> {t("nav.back")}
